@@ -29,6 +29,14 @@ window.OAKHAVEN.summonBestiary = {
     rangeFt: 5, chillTurns: 2,
     desc: "Swift shadow-plane hound whose terrifying bay weakens foes (-2 ATK, 2t)."
   },
+  fey_cat: {
+    name: "Fey Panther",
+    icon: "🐾",
+    artPath: "images/tokens/wildshape/panther.png",
+    hp: 28, ac: 13, speed: 40, atk: 5, dmgDice: "2d6", dmgBonus: 2, dmgType: "arcane",
+    rangeFt: 5,
+    desc: "A silent hunter whose claws leave trails of moonlight."
+  },
   fey_hound: {
     name: "Fey Spellhound",
     icon: "🦊",

@@ -4,7 +4,7 @@
 const O=g.OAKHAVEN ||= {}, DAY=1440;
 const rules={
  ghoul:["arcana",2],skeleton:["arcana",2],spectral_dead:["arcana",2],shadow_mastiff:["arcana",2],
- fey_hound:["spirit",3],wolf:["spirit",3],forest_defender:["spirit",2,2],
+ fey_cat:["spirit",3],fey_hound:["spirit",3],wolf:["spirit",3],forest_defender:["spirit",2,2],
  nightmare:["arcana",1,1],fiend:["arcana",1,1],giant:["arcana",1,1],swarm:["arcana",1],
  celestial_avatar:["spirit",1,1],eldritch_servitor:["arcana",2,2]
 };

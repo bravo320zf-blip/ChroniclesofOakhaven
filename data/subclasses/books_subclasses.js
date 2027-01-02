@@ -849,11 +849,12 @@ window.OAKHAVEN.registerSubclasses([
         "type": "active",
         "icon": "🐾",
         "mp": 2,
-        "summonKey": "fey_hound",
+        "summonKey": "fey_cat",
+        "dmgStat": "spirit",
         "summonHpBonus": 10,
         "summonDmgBonus": 2,
         "epicVfx": "epic_beast_spirit",
-        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a controllable Cat companion!"
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a Fey Panther. Spirit boosts its starting damage."
       },
       {
         "level": 5,

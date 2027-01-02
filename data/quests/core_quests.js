@@ -409,7 +409,7 @@ window.OAKHAVEN.registerQuests({
             { t:"Circle the tower base for a servant's hatch.", badge:"Perception DC 10", check:{ stat:"spirit", skill:"Perception", dc:10, pass:3, fail:2, passMsg:"You find a ward-free cellar hatch!", failMsg:"Only sheer red stone greets you." } }
           ]},
           2: { zone:"Lower Spire", title:"The Foyer of Shifting Stairs", text:"Three marble staircases spiral upward—yet every few seconds they trade places with a chime of bells! A floating Lantern-Construct drifts near the center.", choices:[
-            { t:"Time your leap onto the Golden Stair.", badge:"Agility DC 11", check:{ stat:"agility", skill:"Athletics", dc:11, pass:4, fail:5, passMsg:"You land cleanly on the moving steps!", failMsg:"The stair vanishes! You tumble into the Mirror Parlor (-3 HP)." } },
+            { t:"Time your leap onto the Golden Stair.", badge:"Agility DC 11", check:{ stat:"agility", skill:"Athletics", dc:11, pass:4, fail:5, passMsg:"You land cleanly on the moving steps!", failMsg:"The stair vanishes! You tumble into the Gravity Snare." } },
             { t:"Analyze the chime rhythm with Arcana / Lore.", badge:"Arcana / Lore DC 10", check:{ stat:"arcana", skill: "Arcana", dc:10, pass:4, fail:5, passMsg:"You predict the exact shift!", failMsg:"A bell chimes early and drops you downward!" } }
           ]},
           3: { zone:"Lower Spire", title:"The Apprentice's Cache", text:"Slipping past the foyer's gravity ward, you discover an untouched alcove holding a Ring of Spellweave, a Mana Elixir, and Vaelen's astral cipher.", onEnter:{ cw:"ASTRAL_CIPHER", items:["ring_arcana","mana_elixir"], msg:"Found ASTRAL_CIPHER, Ring of Spellweave & Mana Elixir!" }, choices:[

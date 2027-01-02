@@ -1007,7 +1007,7 @@ window.OAKHAVEN.registerQuests({
         text: "At the freezing edge of space, a hardened steel portcullis seals the Courtyard of Bones beyond. Titanic claw marks gouge the flagstones where void dragon Astraxis hunts below while his mate Yrsinestra guards their newly laid clutch!",
         choices: [
           { t: "Heave up the scorched steel portcullis with heroic strength!", badge: "Might DC 16", check: { stat: "might", skill: "Athletics", dc: 16, pass: 2, fail: 2, failDmg: 10, passMsg: "With a metallic groan, the giant gate rises smoothly!", failMsg: "Straining in the thin air sears your lungs (-10 HP) as you squeeze beneath!" } },
-          { t: "Squeeze through an astral vent using agility and arcane wards.", badge: "Arcana / Agility DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, pass: 2, fail: 2, passMsg: "You slip cleanly into the Courtyard of Bones!", failMsg: "Void-frost bites your hands (-8 HP) as you drop inside." }, onPass: { cw: "VOID_WARDED" } }
+          { t: "Shield your hands with arcane wards and squeeze through the astral vent.", badge: "Arcana DC 15", check: { stat: "arcana", skill: "Arcana", dc: 15, failDmg: 8, pass: 2, fail: 2, passMsg: "You slip cleanly into the Courtyard of Bones!", failMsg: "Void-frost bites your hands (-8 HP) as you drop inside." }, onPass: { cw: "VOID_WARDED" } }
         ]
       },
       2: {

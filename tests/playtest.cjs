@@ -40,6 +40,56 @@ play(function(){
    startNewHero();queue=[];
  }
  let opening,used,repeatHeal;
+ if(process.env.CONSEQUENCES){
+   const realGo=goToAdvPage;
+   let effects=0,labels=0;
+   for(const a of Object.values(ADVENTURES).filter(a=>Progression.isQuest(a)&&a.pages)){
+     for(const [page,room] of Object.entries(a.pages))for(const ch of room.choices||[]){
+       const c=ch.check||ch.luck;
+       if(c?.failDmg && /[-−]\d+ HP/i.test(c.failMsg)){
+         assert.match(failureText(c,123),/-123 HP/);
+         labels++;
+       }
+       if(!ch.onFail)continue;
+       hero();startAdventure(a.id);state.activeAdv.page=Number(page);
+       state.hp=20;
+       const before=state.gold,eff=ch.onFail;
+       let destination;
+       goToAdvPage=next=>destination=next;
+       executeAdvChoice({...ch,check:{...c,dc:99}});
+       goToAdvPage=realGo;
+       assert.equal(destination,c.fail,a.id);
+       assert.equal(state.gold,before+(eff.gold||0),a.id);
+       if(eff.cw)assert.ok(state.activeAdv.codewords.includes(eff.cw));
+       if(eff.healHp)assert.equal(state.hp,20+eff.healHp);
+       if(eff.xp)assert.ok(state.activeAdv.lootXp>0);
+       for(const item of eff.items||[])assert.ok(state.backpack.some(e=>getEntryId(e)===item),item);
+       effects++;
+     }
+   }
+   assert.ok(effects>=15 && labels>=393);
+   for(const [id,page,index,base] of [["bk_bol_02_everforge",8,0,0],["bk_bol_24_void_citadel",1,1,8],
+     ["bk_bol_24_void_citadel",1,0,10],["bk_pt_10_stormcallers_tower",1,0,10]]){
+     hero();startAdventure(id);if(page!==1)goToAdvPage(page);
+     const hp=state.hp,gold=state.gold,ch=ADVENTURES[id].pages[page].choices[index];
+     let banner;
+     goToAdvPage=(next,b)=>{banner=b;realGo(next,b)};
+     executeAdvChoice({...ch,check:{...ch.check,dc:99}});
+     goToAdvPage=realGo;
+     if(!base)assert.equal(state.gold,gold+15);
+     else{
+       assert.equal(hp-state.hp,Math.max(base+1,Math.round(base*DIFFICULTY.hazardDmgMult)));
+       assert.ok(banner.text.includes("-"+(hp-state.hp)+" HP"));
+     }
+   }
+   applyChoiceEffect({cw:["TEST_A","TEST_B","TEST_A"]});
+   assert.deepEqual(state.activeAdv.codewords.slice(-2),["TEST_A","TEST_B"]);
+   const cat=SUBCLASSES.find(s=>s.id==="cleric_cat_domain").abilities[0].summonKey;
+   assert.equal(OAKHAVEN.summonBestiary[cat].name,"Fey Panther");
+   assert.deepEqual(magic().rule(cat),magic().rule("fey_hound"));
+   console.log("Failure effects",effects,"damage labels",labels,"transitions and feline summon passed");
+   return;
+ }
  if(process.env.PATHS){
    const wm=OAKHAVEN.worldMap, byId=wm.BY_ID;
    const opposite={north:'south',south:'north',west:'east',east:'west'};
@@ -379,6 +429,7 @@ play(function(){
          const ab=opening;opening=null;
          if(ab.craftItem==='alchemist_bomb'&&!ab.dmgDice)combatItem('bomb');
          else combatSubclassAbility(ab,{onCommit:()=>{used=true}});
+         if(process.env.CAT_FIRST && ab.summonKey==="fey_cat" && used)assert.ok(s.allies.some(a=>a.name==="Fey Panther"));
          if(s.targetMode?.type==='teleport'){
            const h=s.hero;
            if(process.env.TACTICAL){
@@ -547,7 +598,8 @@ play(function(){
      enemy:{name:(process.env.BANDS?"Four ":"")+((crossfire?i%3!==0:i%3===0)?"Road Archer":"Road Raider")+(process.env.BANDS?"s":""),...(process.env.BANDS?{roadTokens:Array(4).fill(null)}:{}),xp:1,gold:0,
        ...(crossfire?{hp:26,dmg:6,atk:5,ac:14}:{hp:21,dmg:4,atk:3,ac:11})}};
    ADVENTURES._road={id:"_road",title:"Pass",isRandomEncounter:true,pages};
-   for(const id of ["dawnbringer","cleric_travel_domain","cleric_prophecy_domain","stalker","warden","ranger_vampire_slayer","champion","vanguard","warrior_pugilist"]){
+   for(const id of ["cleric_cat_domain","dawnbringer","cleric_travel_domain","cleric_prophecy_domain","stalker","warden","ranger_vampire_slayer","champion","vanguard","warrior_pugilist"]){
+     if(process.env.CAT_FIRST && id!=="cleric_cat_domain")continue;
      if(process.env.HEAL_FIRST && id!=="cleric_travel_domain")continue;
      const sc=SUBCLASSES.find(s=>s.id===id),cls=ARCHETYPES.find(c=>c.id===sc.classId);
      const priest=cls.id==="cleric",bow=cls.id==="ranger";
@@ -578,6 +630,7 @@ play(function(){
          }
          v.recomputeHeroReachable();
          used=false;opening=sc.abilities.find(a=>a.level===5&&a.type==="active");
+         if(process.env.CAT_FIRST && !v.state.allies.some(a=>a.name==="Fey Panther"))opening=sc.abilities[0];
          repeatHeal=process.env.HEAL_FIRST && opening?.castingTime==="bonus" && opening.partyBuff?.healBase ? opening : null;
          battle(bow?"ranger":"warrior",true);
          if(state.hp<=0)break;

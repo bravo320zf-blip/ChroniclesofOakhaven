@@ -15444,7 +15444,9 @@
     function applyAdvEffect(eff) {
       if (!eff) return;
       const d = getDerived(state);
-      if (eff.cw && !state.activeAdv.codewords.includes(eff.cw)) state.activeAdv.codewords.push(eff.cw);
+      for (const key of Array.isArray(eff.cw) ? eff.cw : [eff.cw]) {
+        if (key && !state.activeAdv.codewords.includes(key)) state.activeAdv.codewords.push(key);
+      }
       if (eff.gold) {
         if (window.OAKHAVEN?.Party?.splitPartyGold) {
           window.OAKHAVEN.Party.splitPartyGold(state, eff.gold, getPartyUiContext());
@@ -15718,6 +15720,13 @@
       executeAdvChoice(ch, null);
     }
 
+    function failureText(check, loss) {
+      const message = check.failMsg || "";
+      if (!check.failDmg) return message;
+      const penalty = /[-−]\d+\s*HP/i;
+      return penalty.test(message) ? message.replace(penalty, "-"+loss+" HP") : message+" (-"+loss+" HP)";
+    }
+
     function executeAdvChoice(ch, actorCtx = null) {
       if (state.activeAdv?.id===lessonId && ch.lesson) return trainingChoice(ch.lesson);
       if (state.activeAdv?.id===lessonId && ch.finishLesson) return finishLesson(ch.finishLesson);
@@ -15756,6 +15765,8 @@
           renderSheet();
           goToAdvPage(c.pass, { type:"good", text:`${desc} ${c.passMsg||""}` });
         } else {
+          const target = actor.isHero ? state : actor.char;
+          const before = target?.hp || 0;
           if (c.failDmg) {
             const hardDmg = Math.max(c.failDmg + 1, Math.round(c.failDmg * DIFFICULTY.hazardDmgMult));
             if (actor.isHero) {
@@ -15768,8 +15779,10 @@
               }
             }
           }
+          const message = failureText(c, before - (target?.hp || 0));
+          if (ch.onFail) applyChoiceEffect(ch.onFail);
           renderSheet();
-          goToAdvPage(c.fail, { type:"bad", text:`${desc} ${c.failMsg||""}` });
+          goToAdvPage(c.fail, { type:"bad", text:`${desc} ${message}` });
         }
         return;
       }
@@ -15786,12 +15799,16 @@
           if (l.onPass) applyChoiceEffect(l.onPass);
           goToAdvPage(l.pass, { type:"good", text:`${desc} ${l.passMsg||""}` });
         } else {
+          const before = state.hp;
           if (l.failDmg) {
             const hardDmg = Math.max(l.failDmg + 1, Math.round(l.failDmg * DIFFICULTY.hazardDmgMult));
             state.hp = Math.max(0, state.hp - hardDmg);
           }
           if (state.hp <= 0) return triggerDeath(desc);
-          goToAdvPage(l.fail, { type:"bad", text:`${desc} ${l.failMsg||""}` });
+          const message = failureText(l, before - state.hp);
+          if (l.onFail || ch.onFail) applyChoiceEffect(l.onFail || ch.onFail);
+          renderSheet();
+          goToAdvPage(l.fail, { type:"bad", text:`${desc} ${message}` });
         }
         return;
       }
@@ -16144,6 +16161,13 @@
           tactics.abilities.splice(1,1);
           notes.push("Drained coils disable the Stormcaller’s bulwark.");
         }
+      }
+      // The three lair objectives weaken enemy attacks throughout the encounter.
+      if ((grounded || voidWard || severed) && ["tactician", "nightmare"].includes(scaling.mode.id)) {
+        atk -= 1;
+        const reduction = scaling.mode.id === "nightmare" ? 2 : 1;
+        dmg = Math.max(2, dmg - reduction);
+        notes.push(`Power disrupted • −1 enemy attack, −${reduction} base damage.`);
       }
       if (voidWard) notes.push("Void ward • The party takes half damage from Arcane Nova.");
       if (severed) notes.push("Ley nexus tapped • Soul Siphon cannot heal the Worm King or steal mana.");
