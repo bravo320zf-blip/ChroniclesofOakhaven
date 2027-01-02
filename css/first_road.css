@@ -1,0 +1,30 @@
+#first-road[open] {display:grid;place-items:center;position:fixed;inset:0;margin:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;padding:0;border:0;background:#100e0a;color:#ffe8b3;overflow:hidden;z-index:99999}
+#first-road::backdrop{background:#100e0a}
+#first-road .road-map {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(145vw,155vh);width:min(145vw,155dvh);aspect-ratio:16/9;background-size:100% 100%;box-shadow:inset 0 0 9vmin 3vmin #110e09cc}
+.road-person,.road-step,.road-speech{position:absolute;transform:translate(-50%,-50%)}
+.road-person{width:clamp(36px,6.2%,76px);aspect-ratio:1;transition:top .8s ease,left .8s ease;text-align:center}
+.road-person img{width:100%;height:100%;border:2px solid #ffd275;border-radius:50%;box-shadow:0 4px 9px #000b;object-fit:cover}
+.road-name{position:absolute;top:98%;left:50%;transform:translateX(-50%);font:bold 13px Georgia;color:white;text-shadow:1px 1px 3px black,-1px -1px 3px black;background:#16100bc9;padding:1px 5px;border-radius:6px;max-width:24vw;overflow:hidden}
+.road-speech{width:min(46vw,300px);background:#ffefcf;color:#291d11;border:2px solid #673e20;border-radius:14px;padding:8px 12px;font:600 clamp(13px,2vmin,17px)/1.28 Georgia;transform:translate(-50%,calc(-100% - clamp(25px,5vmin,46px)));box-shadow:0 4px 12px #0007;pointer-events:none}
+.road-speech:after{content:"";position:absolute;bottom:-9px;left:46%;border:5px solid transparent;border-top-color:#ffefcf}
+#first-road button,.road-build{font:bold 14px Georgia;color:#ffe6ad;border:1px solid #c29b58;background:linear-gradient(#58351e,#20160d);border-radius:8px;padding:8px 12px;min-height:42px;cursor:pointer;white-space:nowrap}
+#first-road button:hover,.road-build:hover,.road-build:focus{border-color:white;color:white}
+.road-step{box-shadow:0 0 0 4px #facc5366,0 3px 8px black}
+.road-title,.road-skip,.road-quiet,.road-hint{position:absolute;z-index:2;text-shadow:0 2px 4px black}
+.road-title{top:3%;left:3%;font:bold clamp(17px,3vmin,26px) Georgia}
+.road-skip{top:2%;right:2%}
+.road-quiet{bottom:1%;right:2%}
+.road-hint{bottom:1%;left:2%;max-width:calc(96% - 120px);font:16px/1.25 Georgia;background:#17100dee;padding:7px 12px;border-radius:6px}
+.road-hint:empty{display:none}
+#road-preview p{margin:5px 0}
+#road-preview p:first-child{color:#fcd68a;font-weight:bold}
+@media(max-width:600px){.road-hint{font-size:13px}.road-speech{width:52vw}.road-title{top:4%}}
+@media(max-height:540px){.road-hint{font-size:12px;max-width:36%}.road-speech{font-size:12px;padding:5px 8px;width:min(255px,45vw)}.road-title{font-size:16px}}
+@media(prefers-reduced-motion:no-preference){
+ #launch-screen>img:first-child{animation:road-dawn 18s ease-in-out infinite alternate}
+ .road-mist,#launch-screen:before{content:"";pointer-events:none;position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at 26% 36%,#f9e5b135,transparent 45%),radial-gradient(ellipse at 76% 55%,#caccb526,transparent 40%);background-size:155% 100%;animation:road-fog 14s ease infinite alternate}
+ #launch-screen:before{z-index:1}
+ @keyframes road-fog{to{background-position:100% 0}}
+ @keyframes road-dawn{to{filter:sepia(.28) brightness(1.35)}}
+}
+@media(prefers-reduced-motion:reduce){.road-person{transition:none}}

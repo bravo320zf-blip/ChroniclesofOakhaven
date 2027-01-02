@@ -40,6 +40,78 @@ play(function(){
    startNewHero();queue=[];
  }
  let opening,used,repeatHeal;
+ if(process.env.OPENING){
+   let seed=431;
+   Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
+   const memory=new Map();
+   global.localStorage={getItem:k=>memory.get(k)??null,setItem:(k,v)=>memory.set(k,v),removeItem:k=>memory.delete(k)};
+   const doc=global.document,original=road.scene;
+   // Exercise the actual dialogue timers and target handlers with a tiny DOM.
+   const timeout=global.setTimeout,clear=global.clearTimeout;
+   for(const side of ["cart","seal","skip"]){
+     const nodes=[],pending=[],calls=[];
+     const make=()=>{
+       const el={style:{},append(){},setAttribute(){},focus(){},showModal(){},close(){},
+         querySelectorAll:q=>nodes.filter(n=>"."+n.className===q&&!n.removed),remove(){this.removed=true}};
+       nodes.push(el);return el;
+     };
+     global.document={createElement:make,body:make()};
+     global.setTimeout=fn=>pending.push(fn);global.clearTimeout=()=>{};
+     const flush=()=>{while(pending.length)pending.shift()()};
+     const click=t=>nodes.find(n=>!n.removed&&n.textContent===t).onclick();
+     original({roadOrigin:0,name:"Bryn",roadHints:true},{name:"Edda"},s=>calls.push(s));
+     if(side==="skip")click("Skip to town");
+     else{flush();click("Fork");flush();click(side==="cart"?"Lift cart":"Intercept")}
+     flush();
+     assert.deepEqual(calls,[side==="skip"?null:side]);
+   }
+   global.document=doc;global.setTimeout=timeout;global.clearTimeout=clear;
+   let callback;
+   global.document=new Proxy({}, {get:(_,k)=>k==="getElementById"?id=>id==="first-road-enabled"?{checked:true}:doc.getElementById(id):doc[k]});
+   road.scene=(h,f,done)=>{assert.equal(h.opening.id,f.id);callback=done};
+   let wins=0;
+   for(const id of Object.keys(road.builds)){
+     const build=road.recommend(id);
+     assert.ok(SUBCLASSES.some(s=>s.id===build.subclassId&&s.classId===id));
+     assert.equal(Object.values(build.bonus).reduce((a,b)=>a+b),6);
+     for(const name of build.skills)assert.ok(SKILLS_LIST.some(s=>s.name===name),name);
+     for(const name of build.spells)assert.ok(SPELLS_LIST.some(s=>s.name===name&&!s.scrollOnly),name);
+     for(const outcome of ["skip","fled","rescued","cart","seal"]){
+       Object.assign(creation,build,{hardcore:true});
+       startNewHero();queue=[];
+       assert.ok(state.opening);
+       const gold=state.gold,hp=state.hp;
+       if(outcome==="skip"){
+         callback(null);assert.equal(state.mode,"town");assert.ok(!state.firstCrossing&&!state.opening);continue;
+       }
+       if(outcome==="fled")loadFromSlot(activeSaveSlot);
+       callback(outcome==="seal"?"seal":"cart");queue=queue.filter(Boolean);
+       assert.ok(activeCombat.isBoss);
+       assert.equal(v.state.mapUrl,"images/battlemaps/quests/bm_forest_bandit_road.jpg");
+       if(outcome==="fled"){loadFromSlot(activeSaveSlot);combatFlee()}
+       else if(outcome==="rescued"){state.hp=0;triggerDeath()}
+       else battle(id,true);
+       assert.equal(state.mode,"town");assert.equal(state.hp,hp);
+       assert.ok(!state.trainingKit&&!state.opening&&!state.activeAdv);
+       const crossing=state.firstCrossing;
+       if(["fled","rescued"].includes(outcome))assert.equal(crossing.result,outcome);
+       const won=crossing.result==="won";
+       wins+=Number(won);
+       const contact=state.tavernAdventurers.find(c=>c.id===crossing.id);
+       assert.ok(contact.recruitable);
+       assert.equal(contact.fellowship.trust,outcome==="seal"?2:6);
+       assert.equal(state.gold,gold+(won?(outcome==="seal"?12:5):0));
+       resolveCrossroads("won");
+       loadFromSlot(activeSaveSlot);
+       assert.deepEqual(state.firstCrossing,crossing);
+       assert.equal(state.gold,gold+(won?(outcome==="seal"?12:5):0));
+     }
+   }
+   assert.ok(wins>0);
+   global.document=doc;road.scene=original;
+   console.log("Opening presets, skips, flight, rescue, reloads and both paths passed.",wins,"wins in six fights");
+   return;
+ }
  if(process.env.CONSEQUENCES){
    const realGo=goToAdvPage;
    let effects=0,labels=0;

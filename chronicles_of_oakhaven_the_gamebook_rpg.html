@@ -243,6 +243,7 @@
       #journal-list, #journal-list * { max-width:100%; min-width:0; white-space:normal; }
     }
   </style>
+  <link rel="stylesheet" href="css/first_road.css?v=1">
 </head>
 <body data-oh-ui="forge" class="antialiased selection:bg-amber-700 selection:text-amber-50">
 
@@ -348,6 +349,12 @@
         <img src="images/ui/ui_divider_stone.png" alt="" class="oakhaven-stone-divider mt-4" />
       </div>
 
+      <section class="mb-5 p-3 rounded-xl bg-stone-950/70 text-sm text-stone-300">
+        <h3 class="font-display text-amber-200">Suggested builds</h3>
+        <p>Choose a starting build to fill in class, training and attributes. Keep your race and adjust any choice below.</p>
+        <div id="road-builds" class="flex flex-wrap gap-2 my-3"></div>
+        <div id="road-preview" class="text-xs" aria-live="polite"></div>
+      </section>
       <!-- Name, Race, Class & Subclass -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
         <div class="space-y-4">
@@ -428,13 +435,18 @@
 
       <!-- Inline Character Creation Validation Banner -->
       <label class="block mb-4 p-3 rounded-xl bg-stone-950 text-amber-200">
+        <input type="checkbox" id="first-road-enabled" checked> The Broken Axle • Play the opening
+        <span class="block text-xs text-stone-300">Walk the crossroads, meet a traveler and face a bandit. Safe even in Hardcore. Choose either introduction or leave both off to go straight to town.</span>
+      </label>
+      <label class="block mb-4 p-3 rounded-xl bg-stone-950 text-amber-200">
         <input type="checkbox" id="road-lesson"> The Road to Oakhaven • Optional training
         <span class="block text-xs text-stone-300">Try a check, a safe duel, crafting, camp and party management. Skip at any time outside the ring.</span>
       </label>
-      <label class="block mb-4 text-sm text-amber-200">First rumor
-        <select id="first-rumor" class="block w-full p-2 rounded-lg bg-stone-950 text-amber-100"></select>
+      <fieldset class="block mb-4 text-sm text-amber-200"><legend>What brought you here?</legend>
+        <div id="road-origins" class="grid gap-2 sm:grid-cols-3"></div>
+        <select id="first-rumor" hidden class="hidden w-full p-2 rounded-lg bg-stone-950 text-amber-100"></select>
         <span id="rumor-detail" class="block mt-1 text-xs text-stone-300"></span>
-      </label>
+      </fieldset>
       <div id="creation-validation-msg" class="hidden mb-5 p-3.5 rounded-xl bg-red-950/90 border border-red-500/70 text-xs sm:text-sm text-rose-100 space-y-1 pop-in"></div>
 
       <!-- Difficulty Mode Selector -->
@@ -1634,6 +1646,7 @@
   <script src="js/nortaria_journal.js?v=4"></script>
   <script src="data/maps/fellowship_encounters.js?v=1"></script>
   <script src="js/fellowship_scenes.js?v=9"></script>
-  <script src="js/engine.js?v=272"></script>
+  <script src="js/first_road.js?v=1"></script>
+  <script src="js/engine.js?v=273"></script>
 </body>
 </html>

@@ -3226,6 +3226,46 @@
           choices:[{t:"Meet the tavern patrons",finishLesson:"tavern"},{t:"Explore the town square",finishLesson:"square"}]}
       }
     }});
+    const road=window.OAKHAVEN.FirstRoad;
+    ADVENTURES[lessonId].pages[10]={
+      zone:"Coach road",title:"Kest of the Black Seal",
+      text:"The watchman crawls clear. Kest turns his blade on you.",
+      enemy:{name:"Kest the Highwayman",desc:"A desperate blade at the fork.",isBoss:true,
+        hp:13,atk:2,ac:9,dmg:2,flee:4,abilities:["seismic_slam"]},choices:[]
+    };
+    function startCrossroads(side) {
+      if(!side){
+        delete state.opening;
+        return finishLesson("square");
+      }
+      state.opening.side=side;
+      startAdventure(lessonId);
+      saveHero();
+    }
+    function resolveCrossroads(result) {
+      const event=state.opening;
+      if(!event || !event.side)return;
+      const rescue=event.side==="cart";
+      const traveler=state.tavernAdventurers.find(t=>t.id===event.id);
+      const won=result==="won";
+      if(traveler){
+        traveler.recruitable=true;
+        traveler.bark=rescue?"You went straight for the man beneath the wheel. I could use a friend like that.":"You stood between Kest and the gate. I won’t forget it.";
+        window.OAKHAVEN.Society.bond(traveler).trust+=rescue?6:2;
+        if(won)traveler.hireCost=40;
+      }
+      const reward=won?(rescue?5:12):0;
+      state.gold+=reward;
+      const note=(rescue?"I hauled the watchman from under the axle.":"I blocked the road while "+event.name+" lifted the cart.")+
+        (won?" The watch paid me "+reward+" GP for driving Kest off.":result==="fled"?" We broke away before Kest could corner us.":"The watch dragged me out of the mud.")+
+        " "+event.name+" offered to travel with me at the Rusty Flagon.";
+      state.firstCrossing={...event,result,note};
+      delete state.opening;
+      addLog(note,"gold");
+      finishLesson("square");
+      toast(note,"gold",8500);
+    }
+
     function trainingChoice(action) {
       const trip=state.activeAdv;
       const pad=trip.practice ||= {hp:8,mp:3,hour:18,purse:100,potions:0};
@@ -3321,6 +3361,8 @@
     function offerRumors() {
       const rumor = document.getElementById("first-rumor");
       rumor.replaceChildren();
+      const origins=document.getElementById("road-origins");
+      origins.replaceChildren();
       starterRumors().forEach((adv,i) => {
         if (!adv) return;
         const option = document.createElement("option");
@@ -3330,6 +3372,15 @@
           " — "+(adv.summary || adv.subtitle || "");
         option.dataset.risky = String(i===2);
         rumor.append(option);
+        option.dataset.origin=String(i);
+        const label=document.createElement("label"),radio=document.createElement("input");
+        radio.type="radio";radio.name="road-origin";radio.checked=rumor.options.length===1;
+        label.className="block rounded-lg p-3 border border-amber-900 cursor-pointer";
+        radio.onchange=()=>{rumor.value=option.value;rumor.onchange()};
+        label.append(radio," "+road.histories[i][0]+" · "+option.textContent);
+        const detail=document.createElement("p");
+        detail.className="text-xs text-stone-300 mt-1";detail.textContent=road.histories[i][1];label.append(detail);
+        origins.append(label);
       });
       rumor.onchange = () => document.getElementById("rumor-detail").textContent = rumor.selectedOptions[0]?.dataset.detail || "";
       rumor.onchange();
@@ -3563,6 +3614,7 @@
         setImgWithFallback(pht, `images/tokens/${rId}_${cId}.png`, `images/tokens/classes/${cId}.png`);
       }
 
+      road.preview(arch,sub,{...arch.gear,ranged:rangedGear.starter({classId:arch.id,subclassId:sub?.id})?.weapon});
       // Refresh inline validation checklist if currently shown
       const valBox = document.getElementById("creation-validation-msg");
       if (valBox && !valBox.classList.contains("hidden")) {
@@ -3716,19 +3768,28 @@
       rollTavernPatrons();
 
       state.mode = "town";
-      saveToSlot(activeSaveSlot, true);
-      addLog(`${state.name} arrives in the frontier town of Oakhaven.`, "gold");
-      saveToSlot(activeSaveSlot, true);
+      state.roadOrigin=Number(rumor.selectedOptions?.[0]?.dataset.origin)||0;
+      state.roadHints=true;
+      try{state.roadHints=localStorage.getItem("oak.roadHints")!=="no"}catch{}
+      const lesson=document.getElementById("road-lesson")?.checked===true;
+      const intro=!lesson && document.getElementById("first-road-enabled")?.checked===true;
+      addLog(road.histories[state.roadOrigin][1],"gold");
       showMainScreen();
-      enterTown("square");
-      if (document.getElementById("road-lesson")?.checked === true) {
+      if (intro || lesson) {
         const kit={};
         for (const key of ["hp","mp","currentLuck","backpack","equipment","dailyItemCharges","dailyClassAbilityUsed",
           "rangedCharges","shieldTurns","evadeTurns","persistentSummons","wildShape","worldTime"])
           kit[key] = state[key] == null ? null : JSON.parse(JSON.stringify(state[key]));
         state.trainingKit=kit;
+        const friend=state.tavernAdventurers[0];
+        if(intro && friend){
+          state.opening={id:friend.id,name:friend.name};
+          saveHero();
+          return road.scene(state,friend,startCrossroads);
+        }
         startAdventure(lessonId);
-      }
+      } else enterTown("square");
+      saveHero();
     }
 
     function showMainScreen() {
@@ -15189,7 +15250,7 @@
       clearPendingPartyMove(true);
       if (adv.roadStory) state.activeAdv.roadStory = {id:adv.randomEncounterId,level:adv.recommendedLevel,zone:adv.pages[1].zone};
       addLog(`Embarked on ${adv.title}!`, "gold");
-      goToAdvPage(1);
+      goToAdvPage(advId===lessonId && state.opening?.side ? 10 : 1);
     }
 
     function goToAdvPage(pageNum, banner = null) {
@@ -15955,6 +16016,7 @@
     function triggerDeath(lastNote = "") {
       if (state?.activeAdv?.id===lessonId) {
         window.OAKHAVEN.VTT?.stop();
+        if(state.opening)return resolveCrossroads("rescued");
         return finishLesson("square");
       }
       window.OAKHAVEN_NARRATOR?.stop(true);
@@ -18851,6 +18913,7 @@
       const dest = activeCombat.flee;
       if(state.activeAdv?.id===lessonId) {
         window.OAKHAVEN.VTT.stop();
+        if(state.opening)return resolveCrossroads("fled");
         return goToAdvPage(4);
       }
       if (!hasSkill(state,"Stealth")) {
@@ -18897,6 +18960,7 @@
       window.OAKHAVEN?.VTT?.stop();
       if (state.activeAdv.id===lessonId) {
         activeCombat=null;
+        if(state.opening)return resolveCrossroads("won");
         return goToAdvPage(4,{type:"good",text:"The watchwoman salutes. Training complete!"});
       }
       state.activeAdv.canRecover=state.classId==="arcanist";
@@ -20717,6 +20781,8 @@
           state.activeAdv.codewords.includes("SPIDER_LORE") && getCombatScaling().partyCount) {
         paras.push("You recognize the silver strands from the webbing above. Tune the anchor and the Matriarch’s brood guard will be trapped on the other side of the rift.");
       }
+      if (adv.id===lessonId && state.activeAdv.page===10 && state.roadHints)
+        paras.unshift("Tap a clear tile to move. Strike or shoot, then End Turn. Step away when Kest winds up. Flee to enter town safely.");
       if (adv.id===lessonId && state.activeAdv.page===5) paras.unshift("Practice camp • 18:00 • 8/32 HP • 3/12 MP • 1 Greater Potion");
       if (adv.id===lessonId && state.activeAdv.page===7) paras.unshift(state.activeAdv.practice?.guard?"Bryn • Warrior":"Mira • Cleric");
       const recap = state.activeAdv.epilogue;
@@ -23142,7 +23208,20 @@
       creation.hardcore = false;
       renderHardcoreToggle();
       renderCreationDifficulty();
-      document.getElementById("road-lesson").checked=false;
+      const lesson=document.getElementById("road-lesson"),intro=document.getElementById("first-road-enabled");
+      lesson.checked=false;
+      intro.checked=!getSaveSlots().some(Boolean);
+      lesson.onchange=()=>{if(lesson.checked)intro.checked=false};
+      intro.onchange=()=>{if(intro.checked)lesson.checked=false};
+      const builds=document.getElementById("road-builds");
+      builds.replaceChildren();
+      for(const [id,[,label]] of Object.entries(road.builds)){
+        const button=document.createElement("button");
+        button.type="button";button.className="road-build";
+        button.textContent=ARCHETYPES.find(c=>c.id===id).name+" · "+label;
+        button.onclick=()=>{Object.assign(creation,road.recommend(id));initCreation()};
+        builds.append(button);
+      }
       offerRumors();
       initCreation();
     }
@@ -23599,6 +23678,10 @@
       window.OAKHAVEN?.Party?.ensurePartyState?.(loaded, ITEMS_DB);
       magic().prune(state);
       showMainScreen();
+      if(state.opening && !state.opening.side){
+        const friend=state.tavernAdventurers.find(t=>t.id===state.opening.id);
+        return friend?road.scene(state,friend,startCrossroads):startCrossroads(null);
+      }
       if (state.activeAdv?.id === "_wilderness_encounter" && state.activeAdv.roadStory) {
         const {id,level,zone}=state.activeAdv.roadStory;
         ADVENTURES._wilderness_encounter=window.OAKHAVEN.OutskirtsEncounters.restoreRoadStory(id,level,zone);
@@ -23999,6 +24082,10 @@
         }
         list.appendChild(box);
         return box;
+      }
+      if(road.histories[state.roadOrigin]){
+        const [origin,story]=road.histories[state.roadOrigin];
+        section("My first day · "+origin,[story,state.firstCrossing?.note].filter(Boolean));
       }
       const awards=section("Exploration honors • "+honors.filter(([id])=>earned[id]).length+"/"+honors.length,
         honors.map(([id,[title,hint]])=>(earned[id]?"★ Earned • ":"☆ ")+title+" — "+hint));
