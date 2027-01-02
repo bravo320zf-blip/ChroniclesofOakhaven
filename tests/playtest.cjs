@@ -474,6 +474,25 @@ play(function(){
        }
        if(s.moving)continue;
      }
+     if(process.env.CAT_FIRST && !process.env.IDLE_CAT && activeCombat && !activeCombat.victoryPending){
+       for(const [index,pet] of s.allies.entries()){
+         if(!v.isPlayerSummon(pet)||pet.actionUsed||pet.hp<=0)continue;
+         v.selectUnit(index);
+         const foe=v.getLivingEnemies().sort((a,b)=>v.getUnitDistFt(pet,a)-v.getUnitDistFt(pet,b))[0];
+         if(!foe)break;
+         let best=v.getUnitDistFt(pet,foe),tile;
+         s.reachable.dist.forEach((row,y)=>row.forEach((cost,x)=>{
+           if(cost>0&&cost<=pet.moveLeft&&v.getUnitDistFt({...pet,x,y},foe)<best){
+             best=v.getUnitDistFt({...pet,x,y},foe);tile={x,y};
+           }
+         }));
+         if(tile)v.walkSummonPath(pet,s.reachable,tile);
+         if(pet.hp>0&&best<=5)combatAllyStrike(pet,null,foe);
+         if(!activeCombat||activeCombat.victoryPending)break;
+         v.selectUnit(-1);
+       }
+       if(queue.length)continue;
+     }
      if(activeCombat&&!activeCombat.victoryPending)endHeroTurn();
    }
    assert.ok(!activeCombat,'battle stalled');
@@ -617,6 +636,13 @@ play(function(){
        state.hp=getDerived(state).maxHp;state.mp=getDerived(state).maxMp;
        if(global.team)state.party=[OAKHAVEN.Party.buildRandomAdventurer(level,true,new Set(),{
          classes:ARCHETYPES.filter(c=>c.id==="warrior"),itemsDb:ITEMS_DB,spells:SPELLS_LIST})];
+       if(process.env.FULL_PARTY){
+         const names=new Set();
+         state.party=["warrior","cleric","arcanist","paladin"].map(id=>
+           OAKHAVEN.Party.buildRandomAdventurer(level,true,names,{
+             classes:ARCHETYPES.filter(c=>c.id===id),itemsDb:ITEMS_DB,spells:SPELLS_LIST}));
+         assert.equal(state.party.length,4);
+       }
        startAdventure("_road");
        const potions=()=>state.backpack.reduce((n,e)=>n+(getEntryId(e)==="health_potion"?getEntryQty(e):0),0);
        const initial=potions();
@@ -1080,7 +1106,8 @@ play(function(){
          if(process.env.BOSSES){
            assert.ok(activeCombat.isBoss);
            const ready=!!process.env.PREPARED;
-           const staged=state.party.length>=3 && ["nightmare","tactician"].includes(state.difficulty);
+           const staged=(state.party.length>=3 && ["nightmare","tactician"].includes(state.difficulty)) ||
+             (state.difficulty==="veteran" && state.party.length>=4 && !ready);
            assert.equal(!!activeCombat.reserve,staged);
            if(staged && process.env.PHASES){
              const boss=v.state.enemies.find(e=>e.isBoss);
@@ -1246,6 +1273,10 @@ play(function(){
    assert.equal(chooseHeal([small,medium,large],1,90,{spirit:3},0),large);
    assert.equal(chooseHeal([small,medium],20,50,{spirit:3},0),small);
    assert.equal(chooseHeal([],10,50,{},0),undefined);
+   const cost=sp=>sp.mp;
+   assert.equal(healingReserve([small,medium],cost,5,3,s=>s===medium),3);
+   assert.equal(healingReserve([small],cost,5,1,()=>true),0);
+   assert.equal(healingReserve([small],cost,5,3,()=>false),0);
    for(const id of ["bq_lunar_knight_spurs","bq_rotten_king_mask","bq_incot_vengeance_blade","bq_lonely_cove_spyglass","bq_bastet_ribbon_charm","bq_uvalius_optic_lens","bq_fluttering_bridge_spear","bq_god_king_khopesh"]){
      const it=ITEMS_DB[id], actor={level:5,equipment:{[it.type]:id}};
      const threshold=it.rarity==="legendary"?10:11;
@@ -1356,6 +1387,16 @@ play(function(){
    assert.ok(!canDirectHeal("spell",spell("Mend Wounds"),caster,far,v));
    assert.ok(!canDirectHeal("spell",spell("Vampiric Touch"),caster,near,v));
    assert.ok(!canDirectHeal("spell",spell("Heart to Heart"),caster,caster,v));
+   const cat={...s.hero,name:"Fey Panther",ownerId:"hero",bond:{subclass:"cleric_cat_domain"},training:{level:5}};
+   const bonds=OAKHAVEN.PetBonds,oldHp=state.hp;
+   assert.equal(bonds.unlocked(cat).length,2);
+   assert.equal(bonds.unlocked({...cat,training:{level:4}}).length,0);
+   state.hp=1;
+   assert.ok(bonds.trigger(cat,"hit",foe,activeCombat));
+   assert.equal(state.hp,7);
+   assert.ok(!bonds.trigger({...cat},"hit",foe,activeCombat));
+   assert.equal(state.hp,7);
+   state.hp=s.hero.hp=oldHp;
    const pet={hp:1,maxHp:14,ac:12,ownerId:"hero",bond:{key:"swarm",subclass:"barbarian_path_of_the_hive_tender"}};
    s.allies.push(pet);
    const sub=state.subclassId;

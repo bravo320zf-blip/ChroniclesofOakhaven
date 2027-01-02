@@ -29,6 +29,13 @@ window.OAKHAVEN.summonBestiary = {
     rangeFt: 5, chillTurns: 2,
     desc: "Swift shadow-plane hound whose terrifying bay weakens foes (-2 ATK, 2t)."
   },
+  dusk_lion: {
+    name: "Dusk Lion", icon: "🦁",
+    artPath: "images/tokens/wildshape/lion.png",
+    hp: 33, ac: 12, speed: 40, atk: 5, dmgDice: "2d6", dmgBonus: 3, dmgType: "piercing",
+    rangeFt: 5, chillTurns: 2,
+    desc: "A twilight hunter whose roar weakens prey (−2 attack for 2 turns)."
+  },
   fey_cat: {
     name: "Fey Panther",
     icon: "🐾",

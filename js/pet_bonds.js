@@ -63,9 +63,11 @@
       talent("Twin Circuit", "Reduce damage by 20% beside a bonded pet of a different species.", "defend", c => c.pack.some(a=>a.bond.key!==c.pet.bond.key && c.near(a,c.pet,5)) && c.block(20))
     ],
     cleric_cat_domain: [
-      talent("Catwalk", "Gain 6 percentage points of dodge against melee attacks.", "defend", c => c.melee() && c.evade(.06)),
-      talent("Raking Claws", "Add 7 percentage points of critical chance after moving 10 ft.", "attack", c => c.travel(10) && c.focus(7)),
-      once("Ninth Life", "Escape a lethal direct hit with 1 HP and gain 15 ft of movement next turn.", "defend", c => !c.area && c.endure() && c.move(15))
+      {...once("Nine Lives Bond", "On a hit within 15 ft of your master, restore 6 HP to them if below half health.", "hit",
+        c => c.close(15) && c.ownerHurt() && c.healOwner(6)), level:5},
+      {...talent("Catwalk", "Gain 6 percentage points of dodge against melee attacks.", "defend", c => c.melee() && c.evade(.06)), level:5},
+      {...talent("Raking Claws", "Add 7 percentage points of critical chance after moving 10 ft.", "attack", c => c.travel(10) && c.focus(7)), level:10},
+      {...once("Ninth Life", "Escape a lethal direct hit with 1 HP and gain 15 ft of movement next turn.", "defend", c => !c.area && c.endure() && c.move(15)), level:15}
     ],
     cleric_vermin_domain: [
       talent("Cornered Rats", "+2 accuracy when surrounded by at least two adjacent foes.", "attack", c => c.enemies(5).length>=2 && c.aim(2)),
@@ -115,7 +117,7 @@
     if (!sc) return "";
     return (legions.has(sc.id) ? "Legion bond (at most half strength per pet)" : "Companion bond") +
       ": pets share one growth pool. Might raises HP, Agility improves dodge, Spirit guides accuracy, Arcana boosts damage and Luck adds critical chance. " +
-      kits[sc.id].map((a,i)=> "Lv "+(i+1)*5+" "+a.name+": "+a.text+(a.once?" (Once per summoner per battle.)":"")).join(" ");
+      kits[sc.id].map((a,i)=> "Lv "+(a.level || (i+1)*5)+" "+a.name+": "+a.text+(a.once?" (Once per summoner per battle.)":"")).join(" ");
   }
 
   function create(owner, ab, kind, cfg) {
@@ -159,7 +161,7 @@
   }
 
   function unlocked(pet) {
-    return (kits[pet.bond?.subclass] || []).slice(0, Math.floor((pet.training?.level || 0)/5));
+    return (kits[pet.bond?.subclass] || []).filter((t,i) => (pet.training?.level || 0) >= (t.level || (i+1)*5));
   }
   const key = (pet, skill) => pet.ownerId + ":" + skill.name;
   function labels(pet) {

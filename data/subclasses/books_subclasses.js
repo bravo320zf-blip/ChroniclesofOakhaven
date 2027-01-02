@@ -849,12 +849,13 @@ window.OAKHAVEN.registerSubclasses([
         "type": "active",
         "icon": "🐾",
         "mp": 2,
+        "castingTime": "bonus",
         "summonKey": "fey_cat",
         "dmgStat": "spirit",
         "summonHpBonus": 10,
         "summonDmgBonus": 2,
         "epicVfx": "epic_beast_spirit",
-        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Active (2 MP): Summon a Fey Panther. Spirit boosts its starting damage."
+        "desc": "Passive: Summoned allies gain +10 HP & +2 DMG. Bonus action (2 MP): Summon a Fey Panther. Spirit boosts its starting damage."
       },
       {
         "level": 5,
@@ -878,13 +879,13 @@ window.OAKHAVEN.registerSubclasses([
         "icon": "🦁",
         "mp": 5,
         "oncePerCombat": true,
-        "summonKey": "shadow_mastiff",
+        "summonKey": "dusk_lion",
         "summonCount": 1,
         "dmgDice": "2d6",
         "dmgStat": "spirit",
         "dmgType": "piercing",
         "epicVfx": "epic_beast_spirit",
-        "desc": "Active (5 MP, once per combat): Call a Shadow Mastiff and deal 2d6 + Spirit piercing damage. Drain half the damage as HP and gain +2 AC for 3 turns.",
+        "desc": "Active (5 MP, once per combat): Call a Dusk Lion and deal 2d6 + Spirit piercing damage. Drain half the damage as HP and gain +2 AC for 3 turns.",
         "lifeDrainPct": 0.5,
         "evadeTurns": 3
       }

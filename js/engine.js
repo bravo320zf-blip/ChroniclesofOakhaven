@@ -16145,13 +16145,18 @@
       const grounded = stormcaller && prepared("STORM_GROUNDED");
       const voidWard = bossRoom === "bk_bol_24_void_citadel:3" && prepared("VOID_WARDED");
       const severed = bossRoom === "bk_b15_worm_king:3" && prepared("LEY_NEXUS_TAP");
-      // Hold one existing large-party minion back until the leader is wounded.
-      const reserve = scaling.partyCount >= 3 && scaling.extraMinions >= 2 &&
-        ["tactician", "nightmare"].includes(scaling.mode.id) && ({
+      // Full Veteran parties can prevent the second wave by disrupting the lair.
+      const veteranWave = scaling.mode.id === "veteran" && scaling.partyCount >= 4 &&
+        !(grounded || voidWard || severed);
+      const stagedMinion = scaling.partyCount >= 3 && scaling.extraMinions >= 2 &&
+        ["tactician", "nightmare"].includes(scaling.mode.id);
+      const reserve = (veteranWave || stagedMinion) && ({
           "bk_pt_10_stormcallers_tower:9": {name:"Storm Acolyte", isRanged:true},
           "bk_bol_24_void_citadel:3": {name:"Citadel Sentinel", role:"Guard"},
           "bk_b15_worm_king:3": {name:"Nexus Thrall", threshold:0.6}
         })[bossRoom];
+      if (scaling.mode.id === "veteran" && scaling.partyCount >= 4 && (grounded || voidWard || severed))
+        notes.push("Power disrupted • The enemy cannot call its reserve.");
       if (reserve) notes.push(reserve.name+" arrives at "+Math.round((reserve.threshold || 0.5)*100)+"% boss health. Block nearby tiles to deny entry.");
       if (stormcaller) {
         tactics.abilities = ["nova", "shield_wall", "seismic_slam"];
@@ -16208,7 +16213,7 @@
         difficultyId: scaling.mode.id,
         difficultyLabel: scaling.mode.label,
         rewardMult: scaling.rewardMult,
-        extraMinions: scaling.extraMinions + Number(broodGuard) - Number(!!reserve),
+        extraMinions: scaling.extraMinions + Number(broodGuard) - Number(stagedMinion && !!reserve),
         reserve,
         broodGuard,
         noPotions: scaling.noPotions,
@@ -16854,6 +16859,12 @@
           c.hp <= window.OAKHAVEN.Party.getCompanionDerived(c, ITEMS_DB).maxHp * .7);
       }
       return !(ab.healDice || ab.healBase) || caster.hp <= derived.maxHp * .7;
+    }
+
+    function healingReserve(spells, cost, mp, foes, reachable) {
+      if (foes < 2 || mp <= 0) return 0;
+      const heal = spells.find(sp => cost(sp) <= mp && reachable(sp));
+      return heal ? cost(heal) : 0;
     }
 
     // Spells arrive in ascending MP cost. Spend more only to get a critical ally out of danger.
@@ -20068,7 +20079,8 @@
       // 3. Bonus-Action Phase BEFORE moving (Wild Shape shifts & gains move, Rage boosts speed, Arcane Surge, etc.)
       let bonusUsed = tryCompanionClassSignature(compRef, compUnit, cd, cSubP, v.getSelectedEnemy(), { canAttack: false, distFt: 99 }, v, "bonus").used;
       if (!bonusUsed) {
-        const bonusSub = subActiveAbs.find(ab => isBonusAbility(ab) && isSubReady(ab) && usefulBonusHeal(ab,compRef,cd) && !ab.dmgDice && !ab.multiStrike);
+        const bonusSub = subActiveAbs.find(ab => isBonusAbility(ab) && isSubReady(ab)
+          && !(ab.summonKey === "fey_cat" && v.state.allies.some(a => a.hp > 0 && a.ownerId === compRef.id && a.bond?.key === "fey_cat")) && usefulBonusHeal(ab,compRef,cd) && !ab.dmgDice && !ab.multiStrike);
         if (bonusSub) {
           executeCompanionAbility(compRef, compUnit, bonusSub, { cd, cSubP, target: v.getSelectedEnemy(), v, kind: "subclass" });
           bonusUsed = true;
@@ -20179,10 +20191,18 @@
         };
         const readySubActions = subActiveAbs.filter(ab => (!ab.partyBuff?.healBase || candidates.length || ab.dmgDice || ab.dmgBase) && inRange("subclass",ab) && !isBonusAbility(ab) && isSubReady(ab) && (ab.dmgDice || ab.dmgBase || ab.multiStrike || ab.guaranteedCrit || ab.summonKey || ab.summon || ab.partyBuff || ab.stunTurns || ab.rootTurns || ab.chillTurns || ab.shieldTurns || ab.evadeTurns) && (ai.canAttack || ab.summonKey || ab.summon || ab.partyBuff || ab.teleportFt || ab.aoe));
         const readyItemActions = itemActiveAbs.filter(e => inRange("item",e.ab) && !isBonusAbility(e.ab) && (e.ab.mp || 0) <= compRef.mp && (ai.canAttack || e.ab.summon || e.ab.summonKey || e.ab.healDice || e.ab.healBase));
+        // Hold enough mana for one reachable direct heal while someone is hurt.
+        const reserveMp = healingReserve(healSpells, mpCostFor, compRef.mp, v.getLivingEnemies().length,
+          sp => [v.state.hero, ...v.state.companions].some(unit => {
+            const ally = unit === v.state.hero ? state : state.party.find(a => a.id === unit.id);
+            if (!ally || ally.dead || ally.downed || ally.townRun || ally.hp <= 0) return false;
+            const max = ally === state ? heroD.maxHp : Party.getCompanionDerived(ally, ITEMS_DB).maxHp;
+            return ally.hp <= max * .7 && canDirectHeal("spell", sp, compUnit, unit, v);
+          }));
         const atkSpells = (compRef.spells || [])
           .map(n => SPELLS_LIST.find(s => s.name === n))
           .filter(sp => {
-            if (!sp || !sp.combat || !(sp.dmgDice || sp.dmgBase || sp.summonKey) || mpCostFor(sp) > compRef.mp || !canSummon(sp,compRef.id)) return false;
+            if (!sp || !sp.combat || !(sp.dmgDice || sp.dmgBase || sp.summonKey) || mpCostFor(sp) > compRef.mp - reserveMp || !canSummon(sp,compRef.id)) return false;
             if(sp.summonKey)return true;
             if (!cVfx?.getTargeting) return true;
             const st = cVfx.getTargeting("spell", sp);
